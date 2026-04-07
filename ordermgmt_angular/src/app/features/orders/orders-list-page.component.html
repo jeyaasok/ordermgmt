@@ -1,0 +1,100 @@
+<section class="orders-page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><mat-icon>receipt_long</mat-icon> Orders</h2>
+			<p class="text-gray-600">Order list and quick action flow</p>
+		</div>
+		<div class="head-actions">
+			<a mat-raised-button color="primary" routerLink="/admin/pos">
+				<mat-icon>add</mat-icon>
+				Add Order
+			</a>
+			<button mat-icon-button type="button" aria-label="Refresh orders list" (click)="refresh()">
+				<mat-icon>refresh</mat-icon>
+			</button>
+		</div>
+	</header>
+
+	@if (loading()) {
+	<div class="state flex items-center gap-3 justify-center py-12">
+		<mat-spinner diameter="36"></mat-spinner>
+		<span>Loading orders...</span>
+	</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else {
+	<div class="toolbar bg-white rounded-lg p-3 shadow-sm">
+		<input type="search" aria-label="Search orders" placeholder="Search by id, status, total" [value]="query()"
+			(input)="onQueryInput($event)" />
+		<span><mat-icon>table_rows</mat-icon>{{ filteredOrders().length }} rows</span>
+	</div>
+
+	<div class="grid">
+		<div class="table-wrap bg-white rounded-lg shadow-sm">
+			<table>
+				<thead>
+					<tr>
+						<th>Order Info</th>
+						<th>Customer</th>
+						<th>Order Amount</th>
+						<th>Status</th>
+						<th>Created By</th>
+						<th class="center">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (order of filteredOrders(); track order.id) {
+					<tr tabindex="0" (click)="chooseOrder(order)" (keydown.enter)="chooseOrder(order)"
+						(keydown.space)="chooseOrder(order); $event.preventDefault()">
+						<td>
+							<div>Order ID: <strong>{{ orderNumber(order) }}</strong></div>
+							<small>Order Date: {{ orderDate(order) ? (orderDate(order) | date:'dd/MM/yy') : '-'
+								}}</small>
+							<small>Delivery Date: {{ deliveryDate(order) ? (deliveryDate(order) | date:'dd/MM/yy') : '-'
+								}}</small>
+						</td>
+						<td>
+							<div>{{ customerName(order) }}</div>
+							<small>{{ customerPhone(order) || '-' }}</small>
+						</td>
+						<td class="amount">{{ orderTotal(order) | number:'1.2-2' }}</td>
+						<td><span class="status-pill">{{ statusLabel(order) }}</span></td>
+						<td>{{ createdBy(order) }}</td>
+						<td class="center">
+							<div class="actions-inline">
+								<a
+									[routerLink]="['/admin/orders/view', order.id]"><mat-icon>visibility</mat-icon>View</a>
+								<a [routerLink]="['/admin/orders/print', order.id]"><mat-icon>print</mat-icon>Print</a>
+								<a [routerLink]="['/admin/pos/edit', order.id]"><mat-icon>edit</mat-icon>Edit</a>
+							</div>
+						</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<aside class="details bg-white rounded-lg shadow-sm">
+			@if (selectedOrder(); as order) {
+			<h3>Order #{{ orderNumber(order) }}</h3>
+			<dl>
+				<dt>Customer</dt>
+				<dd>{{ customerName(order) }}</dd>
+				<dt>Status</dt>
+				<dd>{{ statusLabel(order) }}</dd>
+				<dt>Total</dt>
+				<dd>{{ orderTotal(order) | number:'1.2-2' }}</dd>
+				<dt>Tax</dt>
+				<dd>{{ order.tax_amount || 0 | number:'1.2-2' }}</dd>
+			</dl>
+			<div class="actions">
+				<a [routerLink]="['/admin/orders/view', order.id]"><mat-icon>open_in_new</mat-icon>Open</a>
+				<a [routerLink]="['/admin/orders/print', order.id]"><mat-icon>receipt</mat-icon>Invoice</a>
+			</div>
+			} @else {
+			<p>Select an order to see details.</p>
+			}
+		</aside>
+	</div>
+	}
+</section>

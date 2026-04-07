@@ -1,0 +1,173 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><span class="material-icons">request_quote</span>{{ title() }}</h2>
+			<p>Expense records and form panel</p>
+		</div>
+		<button type="button" aria-label="Refresh expense data" (click)="refresh()"><span
+				class="material-icons">refresh</span>Refresh</button>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading expenses...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else {
+	<div class="toolbar">
+		<input type="search" placeholder="Search" [value]="query()" (input)="onQueryInput($event)" />
+		<span><span class="material-icons">table_rows</span>{{ filteredRows().length }} rows</span>
+	</div>
+
+	<div class="layout">
+		<div class="card table-card">
+			@if (mode() === 'expenses') {
+			<table>
+				<caption class="sr-only">Expense records</caption>
+				<thead>
+					<tr>
+						<th>Date</th>
+						<th>Amount</th>
+						<th>Towards</th>
+						<th>Payment Mode</th>
+						<th class="center">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of filteredExpenses(); track row.id) {
+					<tr>
+						<td>{{ (row.expense_date || row.created_at) | date:'dd/MM/yyyy' }}</td>
+						<td class="text-primary">{{ row.expense_amount ?? row.amount ?? '-' }}</td>
+						<td><span class="pill info">{{ categoryName(row) }}</span></td>
+						<td><span class="pill warning">{{ expensePaymentMode(row) }}</span></td>
+						<td class="center">
+							<button type="button" class="btn-icon" aria-label="Edit expense"
+								(click)="useExpenseRow(row)"><span class="material-icons">edit</span>Edit</button>
+							<button type="button" class="btn-icon danger" aria-label="Delete expense"
+								(click)="deleteExpense(row)"><span class="material-icons">delete</span>Delete</button>
+						</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+			} @else {
+			<table>
+				<caption class="sr-only">Expense categories</caption>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Expense Category</th>
+						<th>Status</th>
+						<th class="center">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of filteredCategories(); track row.id) {
+					<tr>
+						<td>{{ $index + 1 }}</td>
+						<td>{{ row.expense_category_name || row.category_name || row.name || '-' }}</td>
+						<td>{{ categoryType(row) }}</td>
+						<td class="center">
+							<button type="button" class="btn-icon" aria-label="Edit expense category"
+								(click)="useCategoryRow(row)"><span class="material-icons">edit</span>Edit</button>
+							<button type="button" class="btn-icon danger" aria-label="Delete expense category"
+								(click)="deleteCategory(row)"><span class="material-icons">delete</span>Delete</button>
+						</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+			}
+		</div>
+
+		<aside class="card form-card">
+			@if (mode() === 'expenses') {
+			<h3>@if (selectedExpenseId()) { Edit Expense } @else { Add Expense }</h3>
+			<div class="form-grid">
+				<label>
+					<span>Date</span>
+					<input type="date" [value]="expenseForm().expenseDate"
+						(input)="updateExpenseField('expenseDate', $event)" />
+				</label>
+				<label>
+					<span>Expense Category</span>
+					<select [value]="expenseForm().categoryId" (change)="updateExpenseField('categoryId', $event)">
+						<option value="">Choose Expense Category</option>
+						@for (category of categories(); track category.id) {
+						<option [value]="category.id">{{ category.category_name || category.name }}</option>
+						}
+					</select>
+				</label>
+				<label>
+					<span>Expense Amount</span>
+					<input type="text" [value]="expenseForm().amount" (input)="updateExpenseField('amount', $event)" />
+				</label>
+				<label>
+					<span>Payment Mode</span>
+					<select [value]="expenseForm().paymentMode" (change)="updateExpenseField('paymentMode', $event)">
+						<option value="1">Cash</option>
+						<option value="2">UPI</option>
+						<option value="3">Card</option>
+						<option value="4">Cheque</option>
+						<option value="5">Bank Transfer</option>
+					</select>
+				</label>
+			</div>
+
+			<div class="radio-line">
+				<span>Tax Included</span>
+				<label><input type="radio" name="taxIncluded" value="1" [checked]="expenseForm().taxIncluded"
+						(change)="updateTaxIncluded($event)" /> Yes</label>
+				<label><input type="radio" name="taxIncluded" value="0" [checked]="!expenseForm().taxIncluded"
+						(change)="updateTaxIncluded($event)" /> No</label>
+			</div>
+
+			@if (expenseForm().taxIncluded) {
+			<label>
+				<span>Tax Percentage</span>
+				<input type="number" [value]="expenseForm().taxPercentage"
+					(input)="updateExpenseField('taxPercentage', $event)" />
+			</label>
+			}
+
+			<label>
+				<span>Notes</span>
+				<textarea rows="4" [value]="expenseForm().note" (input)="updateExpenseField('note', $event)"></textarea>
+			</label>
+
+			<div class="actions">
+				<button type="button" class="btn btn-soft" (click)="clearExpenseSelection()"><span
+						class="material-icons">close</span>Cancel</button>
+				<button type="button" class="btn" (click)="saveExpense()"><span
+						class="material-icons">save</span>Save</button>
+			</div>
+			} @else {
+			<h3>@if (selectedCategoryId()) { Edit Expense Category } @else { Add Expense Category }</h3>
+			<label>
+				<span>Category Name</span>
+				<input type="text" [value]="categoryForm().categoryName"
+					(input)="updateCategoryField('categoryName', $event)" />
+			</label>
+			<label>
+				<span>Category Type</span>
+				<select [value]="categoryForm().categoryType" (change)="updateCategoryField('categoryType', $event)">
+					<option value="1">Asset</option>
+					<option value="2">Liability</option>
+				</select>
+			</label>
+
+			<div class="actions">
+				<button type="button" class="btn btn-soft" (click)="clearCategorySelection()"><span
+						class="material-icons">close</span>Cancel</button>
+				<button type="button" class="btn" (click)="saveCategory()"><span
+						class="material-icons">save</span>Save</button>
+			</div>
+			}
+		</aside>
+	</div>
+
+	<div class="links">
+		<a routerLink="/admin/expense">Expenses</a>
+		<a routerLink="/admin/expense/category">Categories</a>
+	</div>
+	}
+</section>

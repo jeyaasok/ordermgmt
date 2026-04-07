@@ -1,0 +1,49 @@
+<section class="view-page p-6 bg-gray-50 min-h-screen" aria-labelledby="view-title">
+	<header>
+		<h2 id="view-title" class="title-line"><span class="material-icons">visibility</span>{{ title }}</h2>
+		<small>API: {{ apiPath }}</small>
+	</header>
+
+	@if (loading) {
+	<div class="state">Loading view data...</div>
+	} @else if (error) {
+	<div class="state error">
+		<p>{{ error }}</p>
+		<button type="button" aria-label="Retry loading view data" (click)="retry()"><span
+				class="material-icons">refresh</span>Retry</button>
+	</div>
+	} @else {
+	@if (response; as result) {
+	<div class="card-meta">
+		<p><strong>View:</strong> {{ result.view }}</p>
+		@if (result.message) {
+		<p><strong>Message:</strong> {{ result.message }}</p>
+		}
+	</div>
+
+	@if (hasObjectRows()) {
+	<div class="table-wrap">
+		<table>
+			<caption class="sr-only">View payload fields</caption>
+			<thead>
+				<tr>
+					<th>Field</th>
+					<th>Value</th>
+				</tr>
+			</thead>
+			<tbody>
+				@for (row of objectRows(); track row.key) {
+				<tr>
+					<td>{{ row.key }}</td>
+					<td>{{ row.value }}</td>
+				</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+	} @else {
+	<pre>{{ response | json }}</pre>
+	}
+	}
+	}
+</section>

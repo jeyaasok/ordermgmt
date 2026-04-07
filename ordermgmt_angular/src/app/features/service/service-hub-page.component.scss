@@ -1,0 +1,280 @@
+:host {
+	--ui-primary: #1f4ea3;
+	--ui-text-muted: #5f6a7d;
+	--ui-border: #d8e1ed;
+	--ui-surface: #ffffff;
+	--ui-radius-sm: 0.55rem;
+	--ui-radius-md: 0.8rem;
+	--space-sm: 0.55rem;
+	--space-md: 0.75rem;
+	--space-lg: 1rem;
+	--focus-ring: 0 0 0 3px rgba(31, 78, 163, 0.2);
+}
+
+.page {
+	display: grid;
+	gap: var(--space-lg);
+}
+
+.top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+}
+
+h2,
+h3 {
+	margin: 0;
+}
+
+p {
+	margin: 0.25rem 0 0;
+	color: var(--ui-text-muted);
+}
+
+button,
+.btn-link {
+	border: 0;
+	border-radius: var(--ui-radius-sm);
+	background: var(--ui-primary);
+	color: #fff;
+	padding: 0.6rem 0.9rem;
+	text-decoration: none;
+	cursor: pointer;
+	min-height: 40px;
+}
+
+.toolbar {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-md);
+	align-items: center;
+}
+
+input {
+	width: min(420px, 100%);
+	border: 1px solid #cfd8e3;
+	border-radius: var(--ui-radius-sm);
+	padding: 0.6rem 0.75rem;
+	min-height: 40px;
+}
+
+.card {
+	background: var(--ui-surface);
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-md);
+	padding: var(--space-lg);
+}
+
+.service-card,
+.layout {
+	display: grid;
+	gap: var(--space-lg);
+}
+
+.layout {
+	grid-template-columns: 2fr 1fr;
+}
+
+.service-head,
+.table-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+}
+
+.table-wrap {
+	overflow: auto;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+th,
+td {
+	text-align: left;
+	padding: var(--space-sm);
+	border-bottom: 1px solid #edf2f8;
+}
+
+th {
+	color: #334155;
+	font-weight: 700;
+}
+
+.center {
+	text-align: center;
+}
+
+.service-row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.icon-box {
+	width: 42px;
+	height: 42px;
+	border-radius: 0.6rem;
+	overflow: hidden;
+	border: 1px solid var(--ui-border);
+	background: #f8fbff;
+	display: grid;
+	place-items: center;
+	color: #58709a;
+	font-size: 0.8rem;
+}
+
+.icon-box img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.title {
+	font-weight: 600;
+}
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	border-radius: 999px;
+	padding: 0.22rem 0.6rem;
+	font-size: 0.73rem;
+	background: #e8edf6;
+	color: #50627c;
+}
+
+.pill.active {
+	background: #dcf4e8;
+	color: #1a8c5f;
+}
+
+.pill.inactive {
+	background: #ffe9e9;
+	color: #9f2934;
+}
+
+.actions-inline {
+	display: inline-flex;
+	gap: 0.4rem;
+}
+
+.badge {
+	display: inline-block;
+	border-radius: 999px;
+	padding: 0.2rem 0.55rem;
+	font-size: 0.72rem;
+	text-decoration: none;
+	border: 0;
+	cursor: pointer;
+	font: inherit;
+}
+
+.badge.view {
+	background: #dcf4e8;
+	color: #1a8c5f;
+}
+
+.badge.ledger {
+	background: #fff1d8;
+	color: #94600b;
+}
+
+.badge.danger {
+	background: #ffe9e9;
+	color: #9f2934;
+}
+
+.form-card {
+	display: grid;
+	gap: 0.8rem;
+	align-content: start;
+}
+
+.form-card label {
+	display: grid;
+	gap: 0.35rem;
+}
+
+.form-card span,
+.switch-row span {
+	font-size: 0.82rem;
+	font-weight: 600;
+	color: #4d5f7d;
+}
+
+.switch-row {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+}
+
+.switch-row input {
+	width: auto;
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.6rem;
+}
+
+.btn.btn-soft {
+	background: #edf3ff;
+	color: #2a4c97;
+}
+
+.notice {
+	padding: 0.8rem 0.9rem;
+	border: 1px solid #bfd1f1;
+	border-radius: 0.65rem;
+	background: #f5f8ff;
+	color: #304b85;
+}
+
+.links {
+	display: flex;
+	gap: var(--space-lg);
+	flex-wrap: wrap;
+}
+
+.links a {
+	color: var(--ui-primary);
+}
+
+.state {
+	padding: 1rem;
+	border: 1px dashed #9cb2cb;
+	border-radius: var(--ui-radius-md);
+}
+
+.state.error {
+	border-color: #d89999;
+	color: #8b1d2b;
+}
+
+button:focus-visible,
+.btn-link:focus-visible,
+input:focus-visible,
+a:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 1050px) {
+	.layout {
+		grid-template-columns: 1fr;
+	}
+
+	.service-head,
+	.table-top,
+	.toolbar {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}

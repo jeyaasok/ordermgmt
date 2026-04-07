@@ -1,0 +1,8 @@
+@if (notifications.message(); as msg) {
+<section class="app-toast" [class.error]="msg.type === 'error'" [class.success]="msg.type === 'success'">
+	<p>{{ msg.text }}</p>
+	<button type="button" (click)="notifications.clear()">Dismiss</button>
+</section>
+}
+
+<router-outlet />

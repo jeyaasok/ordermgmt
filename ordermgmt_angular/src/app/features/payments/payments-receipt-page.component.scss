@@ -1,0 +1,21 @@
+:host {
+	--ui-primary: #1f4ea3;
+	--ui-text-muted: #5f6a7d;
+	--ui-border: #d8e1ed;
+	--ui-surface: #ffffff;
+	--ui-radius-sm: 0.55rem;
+	--ui-radius-md: 0.8rem;
+}
+
+.page { display: grid; gap: 1rem; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+h2 { margin: 0; }
+p { margin: 0.25rem 0 0; color: var(--ui-text-muted); }
+button { border: 0; border-radius: var(--ui-radius-sm); background: var(--ui-primary); color: #fff; padding: 0.6rem 0.9rem; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; }
+input { width: min(420px, 100%); border: 1px solid #cfd8e3; border-radius: var(--ui-radius-sm); padding: 0.6rem 0.75rem; }
+.table-wrap { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); padding: 0.9rem; overflow: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #edf2f8; }
+.state { padding: 1rem; border: 1px dashed #9cb2cb; border-radius: var(--ui-radius-md); }
+.state.error { border-color: #d89999; color: #8b1d2b; }

@@ -1,0 +1,271 @@
+@use '@angular/material' as mat;
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@include mat.core();
+
+$theme: mat.define-theme((
+	color: (
+		theme-type: light,
+		primary: mat.$azure-palette,
+		tertiary: mat.$blue-palette,
+	),
+	density: (
+		scale: -2,
+	),
+));
+
+:root {
+	@include mat.all-component-themes($theme);
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	font-family: Roboto, 'Helvetica Neue', sans-serif;
+	font-size: 14px;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+img,
+video,
+canvas,
+svg {
+	max-width: 100%;
+	height: auto;
+}
+
+.page {
+	width: 100%;
+	min-width: 0;
+}
+
+.head-copy {
+	display: grid;
+	gap: 0.12rem;
+}
+
+.title-line {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	margin: 0;
+	line-height: 1.2;
+}
+
+.material-icons {
+	font-family: 'Material Icons';
+	font-weight: normal;
+	font-style: normal;
+	font-size: 16px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: nowrap;
+	word-wrap: normal;
+	direction: ltr;
+	font-feature-settings: 'liga';
+	-webkit-font-smoothing: antialiased;
+}
+
+button .material-icons,
+a .material-icons,
+.title-line .material-icons {
+	font-size: 14px;
+	margin-right: 2px;
+}
+
+.top {
+	padding: 0.7rem 0.85rem;
+	border: 1px solid #d8e1ed;
+	border-radius: 0.72rem;
+	background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+	gap: 0.5rem;
+}
+
+/* Dashboard-size baseline across all feature pages */
+.page.p-6 {
+	padding: 0.85rem !important;
+}
+
+.card,
+.table-wrap,
+.details,
+.form-shell,
+.service-card,
+.table-card,
+.form-card,
+.summary,
+.intro,
+.output {
+	padding: 0.7rem !important;
+}
+
+.toolbar {
+	padding: 0.45rem !important;
+}
+
+.actions,
+.header-actions,
+.head-actions,
+.row-actions,
+.actions-inline,
+.links {
+	gap: 0.5rem !important;
+}
+
+.form-grid,
+.grid,
+.layout,
+.split,
+.summary-grid,
+.kanban-grid,
+.stats,
+.ledger-grid {
+	gap: 0.65rem !important;
+}
+
+th,
+td {
+	padding: 0.5rem 0.52rem !important;
+}
+
+button,
+.btn,
+.nav-btn,
+a[mat-stroked-button],
+a[mat-raised-button] {
+	min-height: 34px !important;
+	padding: 0.45rem 0.65rem !important;
+	font-size: 0.79rem !important;
+}
+
+input,
+select,
+textarea {
+	min-height: 36px;
+	padding: 0.5rem 0.62rem !important;
+	font-size: 0.79rem;
+}
+
+.page h2 {
+	font-size: 1.04rem !important;
+	font-weight: 700;
+}
+
+.page h3 {
+	font-size: 0.94rem !important;
+}
+
+.page p,
+.page small,
+.page label span,
+.page th,
+.page td,
+.page dd,
+.page dt,
+.page a,
+.page button,
+.page input,
+.page select,
+.page textarea {
+	font-size: 0.79rem !important;
+}
+
+.table-wrap {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+table {
+	width: 100%;
+	min-width: 680px;
+}
+
+.top,
+.header-actions,
+.toolbar,
+.layout,
+.split,
+.grid,
+.form-grid,
+.summary-grid,
+.kanban-grid,
+.stats {
+	min-width: 0;
+}
+
+.layout,
+.split {
+	gap: 0.8rem;
+}
+
+.header-actions,
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.header-actions > *,
+.toolbar > * {
+	max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+	max-width: 100%;
+}
+
+@media (max-width: 768px) {
+	.page {
+		padding: 0.7rem !important;
+	}
+
+	.top {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.top {
+		gap: 0.65rem;
+	}
+
+	.header-actions,
+	.toolbar {
+		width: 100%;
+	}
+
+	.header-actions > *,
+	.toolbar > * {
+		width: 100%;
+	}
+
+	.layout,
+	.split,
+	.summary-grid,
+	.kanban-grid,
+	.stats {
+		grid-template-columns: 1fr !important;
+	}
+
+	table {
+		min-width: 560px;
+	}
+}

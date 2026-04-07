@@ -1,0 +1,287 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><span class="material-icons">summarize</span>{{ reportName() | titlecase }} Report
+			</h2>
+			<p>@if (mode() === 'report') { Report View } @else if (mode() === 'print') { Print View } @else { Download
+				View }</p>
+		</div>
+		<button type="button" aria-label="Refresh report data" (click)="refresh()"><span
+				class="material-icons">refresh</span>Refresh</button>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading reports...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else {
+	@if (mode() === 'report') {
+	@if (isReport('daily')) {
+	<div class="card table-wrap">
+		<h3>Daily Report</h3>
+		<table>
+			<thead>
+				<tr>
+					<th>Particulars</th>
+					<th>Value</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Orders</td>
+					<td>{{ ordersRows().length }}</td>
+				</tr>
+				<tr>
+					<td>No. of Orders Delivered</td>
+					<td>{{ deliveredOrdersCount() }}</td>
+				</tr>
+				<tr>
+					<td>Total Sales</td>
+					<td>{{ sumAmounts(ordersRows(), 'total', 'grand_total', 'amount') | number:'1.2-2' }}</td>
+				</tr>
+				<tr>
+					<td>Total Payment</td>
+					<td>{{ sumAmounts(paymentsRows(), 'received_amount', 'amount') | number:'1.2-2' }}</td>
+				</tr>
+				<tr>
+					<td>Total Expense</td>
+					<td>{{ sumAmounts(expensesRows(), 'expense_amount', 'amount') | number:'1.2-2' }}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	} @else if (isReport('expense')) {
+	<div class="card table-wrap">
+		<h3>Expense Report</h3>
+		<table>
+			<thead>
+				<tr>
+					<th>Date</th>
+					<th>Towards</th>
+					<th>Expense Amount</th>
+					<th>Tax %</th>
+					<th>Tax Amount</th>
+					<th>Payment Mode</th>
+				</tr>
+			</thead>
+			<tbody>
+				@for (row of expensesRows(); track $index) {
+				<tr>
+					<td>{{ rowText(row, 'expense_date', 'created_at') }}</td>
+					<td>{{ rowText(row, 'expense_category_name', 'towards', 'category_name') }}</td>
+					<td>{{ asAmount(row, 'expense_amount', 'amount') | number:'1.2-2' }}</td>
+					<td>{{ rowText(row, 'tax_percentage') }}</td>
+					<td>{{ expenseTaxAmount(row) | number:'1.2-2' }}</td>
+					<td>{{ paymentMode(rowText(row, 'payment_mode', 'payment_type')) }}</td>
+				</tr>
+				}
+			</tbody>
+		</table>
+		<div class="summary-bar">
+			<div>Total Expenses: <strong>{{ totalExpensesCount() }}</strong></div>
+			<div>Total Expense Amount: <strong>{{ totalExpenseAmount() | number:'1.2-2' }}</strong></div>
+			<div>Total Tax Amount: <strong>{{ totalExpenseTaxAmount() | number:'1.2-2' }}</strong></div>
+		</div>
+	</div>
+	} @else if (isReport('sales')) {
+	<div class="card table-wrap">
+		<h3>Sales Report</h3>
+		<table>
+			<thead>
+				<tr>
+					<th>Date</th>
+					<th>Order #</th>
+					<th>Customer</th>
+					<th>Subtotal</th>
+					<th>Addon Total</th>
+					<th>Discount</th>
+					<th>Tax Amount</th>
+					<th>Gross Total</th>
+				</tr>
+			</thead>
+			<tbody>
+				@for (row of ordersRows(); track $index) {
+				<tr>
+					<td>{{ rowText(row, 'order_date', 'created_at') }}</td>
+					<td>{{ rowText(row, 'order_number', 'order_id', 'id') }}</td>
+					<td>{{ rowText(row, 'customer_name', 'customer_id') }}</td>
+					<td>{{ asAmount(row, 'sub_total') | number:'1.2-2' }}</td>
+					<td>{{ asAmount(row, 'addon_total') | number:'1.2-2' }}</td>
+					<td>{{ asAmount(row, 'discount') | number:'1.2-2' }}</td>
+					<td>{{ asAmount(row, 'tax_amount') | number:'1.2-2' }}</td>
+					<td>{{ asAmount(row, 'total', 'grand_total', 'amount') | number:'1.2-2' }}</td>
+				</tr>
+				}
+			</tbody>
+		</table>
+		<div class="summary-bar">
+			<div>Total Orders: <strong>{{ totalOrdersCount() }}</strong></div>
+			<div>Total Sales: <strong>{{ totalSalesAmount() | number:'1.2-2' }}</strong></div>
+			<div>Total Tax Amount: <strong>{{ totalSalesTaxAmount() | number:'1.2-2' }}</strong></div>
+		</div>
+	</div>
+	} @else if (isReport('order')) {
+	<div class="card table-wrap">
+		<h3>Order Report</h3>
+		<table>
+			<thead>
+				<tr>
+					<th>Date</th>
+					<th>Order ID</th>
+					<th>Customer</th>
+					<th>Order Amount</th>
+					<th>Status</th>
+				</tr>
+			</thead>
+			<tbody>
+				@for (row of ordersRows(); track $index) {
+				<tr>
+					<td>{{ rowText(row, 'order_date', 'created_at') }}</td>
+					<td>{{ rowText(row, 'order_number', 'order_id', 'id') }}</td>
+					<td>{{ rowText(row, 'customer_name', 'customer_id') }}</td>
+					<td>{{ asAmount(row, 'total', 'grand_total', 'amount') | number:'1.2-2' }}</td>
+					<td><span class="badge">{{ orderStatusLabel(rowText(row, 'status', 'order_status')) }}</span></td>
+				</tr>
+				}
+			</tbody>
+		</table>
+		<div class="summary-bar">
+			<div>Total Orders: <strong>{{ totalOrdersCount() }}</strong></div>
+			<div>Total Order Amount: <strong>{{ totalSalesAmount() | number:'1.2-2' }}</strong></div>
+		</div>
+	</div>
+	} @else if (isReport('tax')) {
+	<div class="split">
+		<div class="card table-wrap">
+			<h3>Sales Tax</h3>
+			<table>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Date</th>
+						<th>Particulars</th>
+						<th>Before Tax</th>
+						<th>Tax Amount</th>
+						<th>Total</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of ordersRows(); track $index) {
+					<tr>
+						<td>{{ $index + 1 }}</td>
+						<td>{{ rowText(row, 'order_date', 'created_at') }}</td>
+						<td>{{ rowText(row, 'order_number', 'order_id', 'id') }}</td>
+						<td>{{ salesBeforeTax(row) | number:'1.2-2' }}</td>
+						<td>{{ orderTaxAmount(row) | number:'1.2-2' }}</td>
+						<td>{{ asAmount(row, 'total', 'grand_total', 'amount') | number:'1.2-2' }}</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+			<div class="summary-bar compact">
+				<div>Total Amount: <strong>{{ totalSalesAmount() | number:'1.2-2' }}</strong></div>
+				<div>Total Tax Amount: <strong>{{ totalSalesTaxAmount() | number:'1.2-2' }}</strong></div>
+			</div>
+		</div>
+		<div class="card table-wrap">
+			<h3>Expense Tax</h3>
+			<table>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Date</th>
+						<th>Particulars</th>
+						<th>Before Tax</th>
+						<th>Tax Amount</th>
+						<th>Total</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of expensesRows(); track $index) {
+					<tr>
+						<td>{{ $index + 1 }}</td>
+						<td>{{ rowText(row, 'expense_date', 'created_at') }}</td>
+						<td>{{ rowText(row, 'expense_category_name', 'category_name', 'towards') }}</td>
+						<td>{{ expenseBeforeTax(row) | number:'1.2-2' }}</td>
+						<td>{{ expenseTaxAmount(row) | number:'1.2-2' }}</td>
+						<td>{{ asAmount(row, 'expense_amount', 'amount') | number:'1.2-2' }}</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+			<div class="summary-bar compact">
+				<div>Total Amount: <strong>{{ totalExpenseAmount() | number:'1.2-2' }}</strong></div>
+				<div>Total Tax Amount: <strong>{{ totalExpenseTaxAmount() | number:'1.2-2' }}</strong></div>
+			</div>
+		</div>
+	</div>
+	} @else {
+	<div class="card table-wrap">
+		<h3>Ledger Report</h3>
+		<table>
+			<thead>
+				<tr>
+					<th>Date</th>
+					<th>From</th>
+					<th>Voucher No</th>
+					<th>Particulars</th>
+					<th>Debit</th>
+					<th>Credit</th>
+					<th>Balance</th>
+				</tr>
+			</thead>
+			<tbody>
+				@for (row of ledgerRows(); track $index) {
+				<tr>
+					<td>{{ row.date }}</td>
+					<td>{{ row.source }}</td>
+					<td>{{ row.voucherNo }}</td>
+					<td>{{ row.particulars }}</td>
+					<td>{{ row.debit | number:'1.2-2' }}</td>
+					<td>{{ row.credit | number:'1.2-2' }}</td>
+					<td>{{ (row.balance < 0 ? row.balance * -1 : row.balance) | number:'1.2-2' }} {{
+							balanceSuffix(row.balance) }}</td>
+				</tr>
+				}
+			</tbody>
+		</table>
+		<div class="summary-bar">
+			<div>Opening Balance: <strong>0.00 Dr</strong></div>
+			<div>Total Debit: <strong>{{ ledgerDebitTotal() | number:'1.2-2' }}</strong></div>
+			<div>Total Credit: <strong>{{ ledgerCreditTotal() | number:'1.2-2' }}</strong></div>
+			<div>Closing Balance: <strong>{{ (ledgerClosingBalance() < 0 ? ledgerClosingBalance() * -1 :
+						ledgerClosingBalance()) | number:'1.2-2' }} {{ balanceSuffix(ledgerClosingBalance()) }}</strong>
+			</div>
+		</div>
+	</div>
+	}
+	} @else {
+	<div class="card output">
+		<h3>@if (mode() === 'print') { Printable Report } @else { Download Report }</h3>
+		<dl>
+			<dt>Name</dt>
+			<dd>{{ payloadText('name') }}</dd>
+			<dt>From</dt>
+			<dd>{{ payloadText('from') }}</dd>
+			<dt>To</dt>
+			<dd>{{ payloadText('to') }}</dd>
+			<dt>Extra</dt>
+			<dd>{{ payloadText('extra') }}</dd>
+			@if (mode() === 'download') {
+			<dt>Message</dt>
+			<dd>{{ payloadText('message') }}</dd>
+			}
+		</dl>
+	</div>
+	}
+
+	<div class="links">
+		<a routerLink="/admin/reports/daily">Daily</a>
+		<a routerLink="/admin/reports/expense">Expense</a>
+		<a routerLink="/admin/reports/sales">Sales</a>
+		<a routerLink="/admin/reports/order">Order</a>
+		<a routerLink="/admin/reports/tax">Tax</a>
+		<a routerLink="/admin/reports/ledger">Ledger</a>
+	</div>
+	}
+</section>

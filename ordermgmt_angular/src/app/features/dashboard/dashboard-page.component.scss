@@ -1,0 +1,133 @@
+:host {
+	--ui-primary: #1f4ea3;
+	--ui-text-muted: #5f6a7d;
+	--ui-border: #d8e1ed;
+	--ui-surface: #ffffff;
+	--ui-radius-sm: 0.5rem;
+	--ui-radius-md: 0.72rem;
+}
+
+.page {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.top {
+	padding: 0.7rem 0.85rem;
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-md);
+	background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+}
+
+.head-copy {
+	display: grid;
+	gap: 0.12rem;
+}
+
+.head-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.head-title mat-icon {
+	color: #2f62b9;
+	font-size: 1.05rem;
+	width: 1.05rem;
+	height: 1.05rem;
+}
+
+h2 {
+	margin: 0;
+	font-size: 1.04rem;
+	font-weight: 700;
+	color: #152334;
+}
+
+p {
+	margin: 0;
+	font-size: 0.79rem;
+	color: var(--ui-text-muted);
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 0.65rem;
+}
+
+.metric-card {
+	border: 1px solid var(--ui-border);
+	border-radius: var(--ui-radius-md);
+	box-shadow: 0 6px 16px rgba(17, 34, 59, 0.06);
+}
+
+.metric-card mat-card-content {
+	display: grid;
+	gap: 0.45rem;
+	padding: 0.7rem !important;
+}
+
+.metric-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.metric-label {
+	font-size: 0.76rem;
+	font-weight: 600;
+	color: #516179;
+}
+
+.metric-icon {
+	padding: 0.22rem;
+	border-radius: 0.45rem;
+	font-size: 0.95rem;
+	width: 1.45rem;
+	height: 1.45rem;
+}
+
+.metric-icon.orders { background: #e7f0ff; color: #2558b0; }
+.metric-icon.customers { background: #e6f8ef; color: #1f8a5f; }
+.metric-icon.services { background: #f0ebff; color: #6a48b6; }
+.metric-icon.expenses { background: #fff0df; color: #b26c18; }
+
+h3 {
+	margin: 0;
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1;
+	color: #102136;
+}
+
+a[mat-stroked-button] {
+	height: 30px;
+	padding: 0 0.5rem;
+	font-size: 0.75rem;
+	justify-self: start;
+}
+
+a[mat-stroked-button] mat-icon {
+	font-size: 0.85rem;
+	width: 0.85rem;
+	height: 0.85rem;
+}
+
+.state {
+	padding: 0.9rem;
+	border: 1px dashed #9cb2cb;
+	border-radius: var(--ui-radius-md);
+	font-size: 0.84rem;
+}
+
+.state.loading {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+}
+
+.state.error {
+	border-color: #d89999;
+	color: #8b1d2b;
+}

@@ -1,0 +1,68 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><span class="material-icons">view_kanban</span>Order Status Screen</h2>
+			<p>Kanban style order status overview</p>
+		</div>
+		<div class="controls">
+			<select aria-label="Filter orders by date range" [value]="dateFilter()"
+				(change)="setDateFilter($any($event.target).value)">
+				<option value="all">All</option>
+				<option value="monthly">Monthly</option>
+				<option value="weekly">Weekly</option>
+				<option value="today">Today</option>
+			</select>
+			<button type="button" aria-label="Refresh order status" (click)="refresh()"><span
+					class="material-icons">refresh</span>Refresh</button>
+		</div>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading order status...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else {
+	<div class="card intro">
+		<h3><span class="material-icons">monitoring</span>Order Status Overview</h3>
+		<p>Live grouped order queues by status.</p>
+	</div>
+
+	<div class="summary-grid">
+		@for (row of statusRows(); track row.key) {
+		<div class="card stat">
+			<span>{{ row.label }}</span>
+			<strong>{{ row.count }}</strong>
+		</div>
+		}
+	</div>
+
+	<div class="kanban-grid">
+		@for (row of statusRows(); track row.key) {
+		<div class="card lane" [ngClass]="statusClass(row.key)">
+			<div class="lane-head">
+				<h4>{{ row.label }}</h4>
+				<span>{{ row.count }}</span>
+			</div>
+			<div class="lane-list">
+				@for (order of ordersByStatus(row.key).slice(0, 8); track order.id) {
+				<div class="lane-item">
+					<div class="id">{{ orderNumber(order) }}</div>
+					<div class="meta"><strong>Customer:</strong> {{ customer(order) }}</div>
+					<div class="meta"><strong>Delivery Date:</strong> {{ deliveryDate(order) ? (deliveryDate(order) |
+						date:'dd/MM/yyyy') : '-' }}</div>
+				</div>
+				}
+				@if (ordersByStatus(row.key).length === 0) {
+				<div class="empty-lane">No orders in this stage.</div>
+				}
+			</div>
+		</div>
+		}
+	</div>
+
+	<div class="actions">
+		<a routerLink="/admin/orders"><span class="material-icons">open_in_new</span>Open Orders</a>
+		<a routerLink="/admin/order-status-screen"><span class="material-icons">refresh</span>Refresh Status</a>
+	</div>
+	}
+</section>

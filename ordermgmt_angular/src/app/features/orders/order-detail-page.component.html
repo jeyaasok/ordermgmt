@@ -1,0 +1,56 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><span class="material-icons">description</span>@if (mode() === 'print') { Print Order
+				} @else { View Order }</h2>
+			<p>Invoice style order summary</p>
+		</div>
+		<button type="button" aria-label="Refresh order details" (click)="refresh()"><span
+				class="material-icons">refresh</span>Refresh</button>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading order...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else if (order(); as item) {
+	<div class="stats">
+		<div class="card stat">
+			<span class="label">Order ID</span>
+			<strong>{{ item.order_id || ('ORD-' + item.id) }}</strong>
+		</div>
+		<div class="card stat">
+			<span class="label">Status</span>
+			<strong>{{ orderStatus(item) }}</strong>
+		</div>
+		<div class="card stat">
+			<span class="label">Total</span>
+			<strong>{{ orderTotal(item) | number:'1.2-2' }}</strong>
+		</div>
+	</div>
+
+	<div class="card details">
+		<h3>Order Summary</h3>
+		<dl>
+			<dt>Customer ID</dt>
+			<dd>{{ item.customer_id || '-' }}</dd>
+			<dt>Status</dt>
+			<dd>{{ orderStatus(item) }}</dd>
+			<dt>Sub Total</dt>
+			<dd>{{ (orderTotal(item) - orderTax(item)) | number:'1.2-2' }}</dd>
+			<dt>Tax</dt>
+			<dd>{{ orderTax(item) | number:'1.2-2' }}</dd>
+			<dt>Grand Total</dt>
+			<dd>{{ orderTotal(item) | number:'1.2-2' }}</dd>
+			<dt>Created</dt>
+			<dd>{{ item.created_at ? (item.created_at | date:'medium') : '-' }}</dd>
+		</dl>
+		<div class="actions">
+			<a routerLink="/admin/orders"><span class="material-icons">arrow_back</span>Back to Orders</a>
+			@if (mode() === 'view') {
+			<a [routerLink]="['/admin/orders/print', item.id]"><span class="material-icons">print</span>Print View</a>
+			}
+		</div>
+	</div>
+	}
+</section>

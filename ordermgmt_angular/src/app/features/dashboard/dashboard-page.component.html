@@ -1,0 +1,83 @@
+<section class="page">
+	<header class="top" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="space-between center" fxLayoutGap="8px">
+		<div class="head-copy">
+			<div class="head-title">
+				<mat-icon>dashboard</mat-icon>
+				<h2>Dashboard</h2>
+			</div>
+			<p>Live metrics from Laravel API</p>
+		</div>
+		<button mat-flat-button type="button" color="primary" aria-label="Refresh dashboard metrics"
+			(click)="refresh()">
+			<mat-icon>refresh</mat-icon>
+			Refresh
+		</button>
+	</header>
+
+	@if (loading()) {
+	<div class="state loading">
+		<mat-spinner diameter="34"></mat-spinner>
+		<p>Loading dashboard...</p>
+	</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else if (metrics(); as m) {
+	<div class="cards" fxLayout="row wrap" fxLayoutGap="10px grid">
+		<mat-card class="metric-card" fxFlex="calc(25% - 10px)" fxFlex.lt-lg="calc(50% - 10px)" fxFlex.lt-sm="100%">
+			<mat-card-content>
+				<div class="metric-top">
+					<span class="metric-label">Orders</span>
+					<mat-icon class="metric-icon orders">receipt_long</mat-icon>
+				</div>
+				<h3>{{ m.orders_count }}</h3>
+				<a mat-stroked-button routerLink="/admin/orders">
+					<mat-icon>arrow_outward</mat-icon>
+					Open
+				</a>
+			</mat-card-content>
+		</mat-card>
+
+		<mat-card class="metric-card" fxFlex="calc(25% - 10px)" fxFlex.lt-lg="calc(50% - 10px)" fxFlex.lt-sm="100%">
+			<mat-card-content>
+				<div class="metric-top">
+					<span class="metric-label">Customers</span>
+					<mat-icon class="metric-icon customers">groups</mat-icon>
+				</div>
+				<h3>{{ m.customers_count }}</h3>
+				<a mat-stroked-button routerLink="/admin/customers">
+					<mat-icon>arrow_outward</mat-icon>
+					Open
+				</a>
+			</mat-card-content>
+		</mat-card>
+
+		<mat-card class="metric-card" fxFlex="calc(25% - 10px)" fxFlex.lt-lg="calc(50% - 10px)" fxFlex.lt-sm="100%">
+			<mat-card-content>
+				<div class="metric-top">
+					<span class="metric-label">Services</span>
+					<mat-icon class="metric-icon services">construction</mat-icon>
+				</div>
+				<h3>{{ m.services_count }}</h3>
+				<a mat-stroked-button routerLink="/admin/service">
+					<mat-icon>arrow_outward</mat-icon>
+					Open
+				</a>
+			</mat-card-content>
+		</mat-card>
+
+		<mat-card class="metric-card" fxFlex="calc(25% - 10px)" fxFlex.lt-lg="calc(50% - 10px)" fxFlex.lt-sm="100%">
+			<mat-card-content>
+				<div class="metric-top">
+					<span class="metric-label">Expenses</span>
+					<mat-icon class="metric-icon expenses">request_quote</mat-icon>
+				</div>
+				<h3>{{ m.expenses_count }}</h3>
+				<a mat-stroked-button routerLink="/admin/expense">
+					<mat-icon>arrow_outward</mat-icon>
+					Open
+				</a>
+			</mat-card-content>
+		</mat-card>
+	</div>
+	}
+</section>

@@ -1,0 +1,231 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><span class="material-icons">miscellaneous_services</span>{{ title() }}</h2>
+			<p>{{ description() }}</p>
+		</div>
+		<button type="button" aria-label="Refresh services" (click)="refresh()"><span
+				class="material-icons">refresh</span>Refresh</button>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading services...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else {
+	@if (notice()) {
+	<div class="notice">{{ notice() }}</div>
+	}
+
+	<div class="toolbar">
+		<input type="search" placeholder="Search" [value]="query()" (input)="onQueryInput($event)" />
+		<span>
+			<span class="material-icons">table_rows</span>
+			@if (mode() === 'services') {
+			{{ filteredServices().length }} rows
+			} @else if (mode() === 'types') {
+			{{ filteredTypes().length }} rows
+			} @else {
+			{{ filteredAddons().length }} rows
+			}
+		</span>
+	</div>
+
+	@if (mode() === 'services') {
+	<div class="card service-card">
+		<div class="service-head">
+			<div>
+				<h3>Services</h3>
+				<p>Manage service records and jump into the edit flow.</p>
+			</div>
+			<a class="btn-link" routerLink="/admin/service/manage"><span class="material-icons">add</span>Add New
+				Service</a>
+		</div>
+		<div class="table-wrap">
+			<table>
+				<caption class="sr-only">Service records</caption>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Service</th>
+						<th>Status</th>
+						<th class="center">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (service of filteredServices(); track service.id) {
+					<tr>
+						<td>{{ $index + 1 }}</td>
+						<td>
+							<div class="service-row">
+								<div class="icon-box">
+									@if (service.icon) {
+									<img [src]="serviceIconUrl(service)" [alt]="serviceLabel(service)" />
+									} @else {
+									<span>--</span>
+									}
+								</div>
+								<div>
+									<div class="title">{{ serviceLabel(service) }}</div>
+									<small>{{ service.icon || 'No icon selected' }}</small>
+								</div>
+							</div>
+						</td>
+						<td><span class="pill" [class.active]="service.is_active !== 0"
+								[class.inactive]="service.is_active === 0">{{ service.is_active !== 0 ? 'Active' :
+								'Inactive' }}</span></td>
+						<td class="center">
+							<div class="actions-inline">
+								<a class="badge view" [routerLink]="['/admin/service/manage', service.id]"><span
+										class="material-icons">tune</span>Manage</a>
+								<a class="badge ledger" [routerLink]="['/admin/service/edit', service.id]"><span
+										class="material-icons">edit</span>Edit</a>
+								<button type="button" class="badge danger"
+									(click)="deleteService(service, $event)"><span
+										class="material-icons">delete</span>Delete</button>
+							</div>
+						</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+	<div class="links">
+		<a routerLink="/admin/service/addons">Addons</a>
+		<a routerLink="/admin/service/types">Types</a>
+	</div>
+	} @else if (mode() === 'types') {
+	<div class="layout">
+		<div class="card table-card">
+			<div class="table-top">
+				<h3>Service Types</h3>
+				<p>Use the form at right to create or update a type.</p>
+			</div>
+			<table>
+				<caption class="sr-only">Service types</caption>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Type</th>
+						<th>Status</th>
+						<th class="center">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of filteredTypes(); track row.id) {
+					<tr>
+						<td>{{ $index + 1 }}</td>
+						<td>{{ typeLabel(row) }}</td>
+						<td><span class="pill" [class.active]="row.is_active !== 0"
+								[class.inactive]="row.is_active === 0">{{ row.is_active !== 0 ? 'Active' : 'Inactive'
+								}}</span></td>
+						<td class="center">
+							<div class="actions-inline">
+								<button type="button" class="badge ledger" (click)="useTypeRow(row)"><span
+										class="material-icons">edit</span>Edit</button>
+								<button type="button" class="badge danger" (click)="deleteType(row)"><span
+										class="material-icons">delete</span>Delete</button>
+							</div>
+						</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<aside class="card form-card">
+			<h3>@if (selectedTypeId()) { Edit Service Type } @else { Add Service Type }</h3>
+			<label>
+				<span>Service Type Name</span>
+				<input type="text" [value]="typeDraft().name" (input)="updateTypeName($event)"
+					placeholder="Enter service type name" />
+			</label>
+			<label class="switch-row">
+				<input type="checkbox" [checked]="typeDraft().isActive" (change)="updateTypeActive($event)" />
+				<span>Is Active?</span>
+			</label>
+			<div class="actions">
+				<button class="btn btn-soft" type="button" (click)="clearTypeSelection()"><span
+						class="material-icons">close</span>Cancel</button>
+				<button class="btn" type="button" (click)="saveType()"><span
+						class="material-icons">save</span>Save</button>
+			</div>
+		</aside>
+	</div>
+	<div class="links">
+		<a routerLink="/admin/service">Services</a>
+		<a routerLink="/admin/service/addons">Addons</a>
+	</div>
+	} @else {
+	<div class="layout">
+		<div class="card table-card">
+			<div class="table-top">
+				<h3>Service Addons</h3>
+				<p>Use the form at right to create or update an addon.</p>
+			</div>
+			<table>
+				<caption class="sr-only">Service addons</caption>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Addon</th>
+						<th>Price</th>
+						<th>Status</th>
+						<th class="center">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of filteredAddons(); track row.id) {
+					<tr>
+						<td>{{ $index + 1 }}</td>
+						<td>{{ addonLabel(row) }}</td>
+						<td>{{ addonPrice(row) }}</td>
+						<td><span class="pill" [class.active]="row.is_active !== 0"
+								[class.inactive]="row.is_active === 0">{{ row.is_active !== 0 ? 'Active' : 'Inactive'
+								}}</span></td>
+						<td class="center">
+							<div class="actions-inline">
+								<button type="button" class="badge ledger" (click)="useAddonRow(row)"><span
+										class="material-icons">edit</span>Edit</button>
+								<button type="button" class="badge danger" (click)="deleteAddon(row)"><span
+										class="material-icons">delete</span>Delete</button>
+							</div>
+						</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<aside class="card form-card">
+			<h3>@if (selectedAddonId()) { Edit Addon } @else { Add Addon }</h3>
+			<label>
+				<span>Addon Name</span>
+				<input type="text" [value]="addonDraft().name" (input)="updateAddonName($event)"
+					placeholder="Enter addon name" />
+			</label>
+			<label>
+				<span>Addon Price</span>
+				<input type="number" [value]="addonDraft().price" (input)="updateAddonPrice($event)"
+					placeholder="Enter addon price" />
+			</label>
+			<label class="switch-row">
+				<input type="checkbox" [checked]="addonDraft().isActive" (change)="updateAddonActive($event)" />
+				<span>Is Active?</span>
+			</label>
+			<div class="actions">
+				<button class="btn btn-soft" type="button" (click)="clearAddonSelection()"><span
+						class="material-icons">close</span>Cancel</button>
+				<button class="btn" type="button" (click)="saveAddon()"><span
+						class="material-icons">save</span>Save</button>
+			</div>
+		</aside>
+	</div>
+	<div class="links">
+		<a routerLink="/admin/service">Services</a>
+		<a routerLink="/admin/service/types">Types</a>
+	</div>
+	}
+	}
+</section>

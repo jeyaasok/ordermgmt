@@ -1,0 +1,99 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><span class="material-icons">badge</span>@if (mode() === 'ledger') { Customer Ledger
+				} @else { Customer View }</h2>
+			<p>Customer profile and account ledger</p>
+		</div>
+		<button type="button" aria-label="Refresh customer details" (click)="refresh()"><span
+				class="material-icons">refresh</span>Refresh</button>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading customer...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else if (customer(); as item) {
+	<div class="card intro">
+		<h3>{{ customerTitle(item) }}</h3>
+		<dl>
+			<dt>Email</dt>
+			<dd>{{ item.email || '-' }}</dd>
+			<dt>Phone</dt>
+			<dd>{{ customerPhone(item) }}</dd>
+			<dt>Address</dt>
+			<dd>{{ item.address || '-' }}</dd>
+			<dt>Created</dt>
+			<dd>{{ item.created_at ? (item.created_at | date:'medium') : '-' }}</dd>
+		</dl>
+	</div>
+
+	@if (mode() === 'ledger') {
+	<div class="ledger-grid">
+		<div class="card stat">
+			<span class="label">Orders</span>
+			<strong>{{ ledgerOrders().length }}</strong>
+		</div>
+		<div class="card stat">
+			<span class="label">Payments</span>
+			<strong>{{ ledgerPayments().length }}</strong>
+		</div>
+	</div>
+
+	<div class="split">
+		<div class="card table-wrap">
+			<h4>Order Ledger</h4>
+			<table>
+				<caption class="sr-only">Customer order ledger</caption>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Order ID</th>
+						<th>Status</th>
+						<th class="right">Amount</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of ledgerOrders(); track $index) {
+					<tr>
+						<td>{{ $index + 1 }}</td>
+						<td>{{ displayText(row, 'order_id', 'id') }}</td>
+						<td>{{ displayText(row, 'order_status', 'status') }}</td>
+						<td class="right">{{ displayAmount(row, 'grand_total', 'amount') | number:'1.2-2' }}</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<div class="card table-wrap">
+			<h4>Payment Ledger</h4>
+			<table>
+				<caption class="sr-only">Customer payment ledger</caption>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Payment ID</th>
+						<th>Type</th>
+						<th class="right">Amount</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (row of ledgerPayments(); track $index) {
+					<tr>
+						<td>{{ $index + 1 }}</td>
+						<td>{{ displayText(row, 'id', 'payment_id') }}</td>
+						<td>{{ displayText(row, 'payment_type', 'payment_mode') }}</td>
+						<td class="right">{{ displayAmount(row, 'received_amount', 'amount') | number:'1.2-2' }}</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+	}
+
+	<a class="back-link" routerLink="/admin/customers"><span class="material-icons">arrow_back</span>Back to
+		Customers</a>
+	}
+</section>

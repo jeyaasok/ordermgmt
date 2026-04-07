@@ -1,0 +1,131 @@
+<section class="customers-page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><mat-icon>groups</mat-icon> Customers</h2>
+			<p>Customer list, quick actions, and add/edit form layout</p>
+		</div>
+		<div class="header-actions">
+			<button type="button" class="btn btn-soft" aria-label="Add new customer" (click)="newCustomer()">
+				<mat-icon>person_add</mat-icon>
+				Add New
+			</button>
+			<button type="button" class="btn" aria-label="Refresh customers" (click)="refresh()">
+				<mat-icon>refresh</mat-icon>
+				Refresh
+			</button>
+		</div>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading customers...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else {
+	<div class="toolbar">
+		<input type="search" aria-label="Search customers" placeholder="Search customer by name, email, phone"
+			[value]="query()" (input)="onQueryInput($event)" />
+		<span><mat-icon>table_rows</mat-icon>{{ filteredCustomers().length }} rows</span>
+	</div>
+
+	<div class="grid">
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Name</th>
+						<th>Contact</th>
+						<th>Address</th>
+						<th class="center">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (customer of filteredCustomers(); track customer.id) {
+					<tr tabindex="0" (click)="chooseCustomer(customer)" (keydown.enter)="chooseCustomer(customer)"
+						(keydown.space)="chooseCustomer(customer); $event.preventDefault()">
+						<td>{{ $index + 1 }}</td>
+						<td>{{ customer.name || 'N/A' }}</td>
+						<td>
+							<div>{{ customer.mobile || customer.phone || '-' }}</div>
+							<small>{{ customer.email || '-' }}</small>
+						</td>
+						<td>{{ customer.address || '-' }}</td>
+						<td class="center">
+							<div class="row-actions">
+								<a class="badge view"
+									[routerLink]="['/admin/customers', customer.id]"><mat-icon>visibility</mat-icon>View</a>
+								<a class="badge ledger"
+									[routerLink]="['/admin/customers/ledger', customer.id]"><mat-icon>menu_book</mat-icon>Ledger</a>
+								<button type="button" class="badge danger"
+									(click)="deleteCustomer(customer, $event)"><mat-icon>delete</mat-icon>Delete</button>
+							</div>
+						</td>
+					</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<aside class="details">
+			<div class="form-head">
+				<h3>@if (formMode() === 'create') { Add New Customer } @else { Edit Customer }</h3>
+				<small>Customer form panel</small>
+			</div>
+
+			<div class="form-grid">
+				<label>
+					<span>Customer Name *</span>
+					<input type="text" [value]="draft().name" (input)="updateDraft('name', $event)"
+						placeholder="Enter customer name" />
+				</label>
+				<label>
+					<span>Phone Number *</span>
+					<input type="text" [value]="draft().phone" (input)="updateDraft('phone', $event)"
+						placeholder="Enter phone number" />
+				</label>
+				<label>
+					<span>Email *</span>
+					<input type="email" [value]="draft().email" (input)="updateDraft('email', $event)"
+						placeholder="Enter email" />
+				</label>
+				<label>
+					<span>Tax Number</span>
+					<input type="text" [value]="draft().taxNumber" (input)="updateDraft('taxNumber', $event)"
+						placeholder="Enter tax number" />
+				</label>
+				<label class="full">
+					<span>Address</span>
+					<textarea rows="3" [value]="draft().address" (input)="updateDraft('address', $event)"
+						placeholder="Enter address"></textarea>
+				</label>
+			</div>
+
+			<label class="switch-row">
+				<input type="checkbox" aria-label="Customer active status" [checked]="draft().isActive"
+					(change)="updateDraftActive($event)" />
+				<span>Is Active?</span>
+			</label>
+
+			<div class="ledger">
+				@if (detailsLoading()) {
+				<p>Loading ledger...</p>
+				} @else {
+				<p>Orders: {{ ledger()?.orders?.length || 0 }}</p>
+				<p>Payments: {{ ledger()?.payments?.length || 0 }}</p>
+				}
+			</div>
+
+			<div class="actions">
+				<button type="button" class="btn btn-soft" aria-label="Cancel customer edit"
+					(click)="newCustomer()"><mat-icon>close</mat-icon>Cancel</button>
+				<button type="button" class="btn" aria-label="Save customer"
+					(click)="saveDraft()"><mat-icon>save</mat-icon>Save</button>
+			</div>
+
+			@if (notice()) {
+			<p class="notice">{{ notice() }}</p>
+			}
+		</aside>
+	</div>
+	}
+</section>

@@ -1,0 +1,34 @@
+<div class="shell" fxLayout="row" fxLayout.lt-md="column">
+	<aside class="sidebar" fxFlex="260px" fxFlex.lt-md="100%">
+		<div class="sidebar-head" fxLayout="row" fxLayoutAlign="space-between center">
+			<h1>
+				<mat-icon>inventory_2</mat-icon>
+				Order Management
+			</h1>
+			<button type="button" class="menu-toggle" fxHide.gt-sm (click)="toggleMobileNav()">
+				<mat-icon>{{ mobileNavOpen ? 'close' : 'menu' }}</mat-icon>
+				{{ mobileNavOpen ? 'Close' : 'Menu' }}
+			</button>
+		</div>
+		<nav [class.mobile-hidden]="!mobileNavOpen">
+			@for (item of navItems; track item.path) {
+			@if (canAccess(item)) {
+			<a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }"
+				(click)="onNavItemClick()">
+				<mat-icon>{{ navIcon(item.key) }}</mat-icon>
+				{{ item.label }}
+			</a>
+			}
+			}
+		</nav>
+
+		<button class="logout" (click)="logout()">
+			<mat-icon>logout</mat-icon>
+			Logout
+		</button>
+	</aside>
+
+	<main class="content" fxFlex>
+		<router-outlet />
+	</main>
+</div>

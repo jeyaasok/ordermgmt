@@ -1,0 +1,98 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top" fxLayout="row" fxLayout.lt-md="column" fxLayoutAlign="space-between start" fxLayoutGap="10px">
+		<div class="head-copy">
+			<h2 class="title-line"><mat-icon>point_of_sale</mat-icon> POS Screen</h2>
+			<p>{{ modeLabel() }}</p>
+		</div>
+		<div class="header-actions" fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="8px">
+			<a routerLink="/admin/orders" class="nav-btn"><mat-icon>arrow_back</mat-icon>Back</a>
+			<button type="button" aria-label="Refresh POS screen"
+				(click)="refresh()"><mat-icon>refresh</mat-icon>Refresh</button>
+		</div>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading POS...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else if (editOrder(); as order) {
+	<div class="layout" fxLayout="row" fxLayout.lt-md="column" fxLayoutGap="16px">
+		<div class="card intro" fxFlex="67" fxFlex.lt-md="100">
+			<h3><mat-icon>description</mat-icon>Order Details</h3>
+			<dl>
+				<dt>Order #</dt>
+				<dd>{{ order.order_number || order.order_id || order.id }}</dd>
+				<dt>Customer</dt>
+				<dd>{{ order.customer_name || order.customer_id || 'Walk In Customer' }}</dd>
+				<dt>Status</dt>
+				<dd><span class="chip">{{ orderStatusLabel(order.order_status || order.status) }}</span></dd>
+				<dt>Order Date</dt>
+				<dd>{{ order.order_date || order.created_at || '-' }}</dd>
+			</dl>
+		</div>
+
+		<div class="card summary" fxFlex="33" fxFlex.lt-md="100">
+			<h3><mat-icon>receipt</mat-icon>Checkout Summary</h3>
+			<dl>
+				<dt>Gross Total</dt>
+				<dd>{{ order.grand_total || order.amount || order.total || 0 | number:'1.2-2' }}</dd>
+			</dl>
+			<div class="actions">
+				<a [routerLink]="['/admin/orders/view', order.id]"><mat-icon>open_in_new</mat-icon>Open</a>
+				<a [routerLink]="['/admin/orders/print', order.id]"><mat-icon>print</mat-icon>Print</a>
+			</div>
+		</div>
+	</div>
+	} @else if (viewMeta(); as meta) {
+	<div class="layout" fxLayout="row" fxLayout.lt-md="column" fxLayoutGap="16px">
+		<div class="card intro" fxFlex="67" fxFlex.lt-md="100">
+			<h3><mat-icon>add_shopping_cart</mat-icon>Create POS Order</h3>
+			<p>{{ meta.message }}</p>
+			<div class="form-grid" fxLayout="row wrap" fxLayoutGap="12px grid">
+				<label fxFlex="calc(50% - 12px)" fxFlex.lt-sm="100%">
+					<span>Customer ID</span>
+					<input type="text" [value]="draft().customerId" (input)="updateDraft('customerId', $event)" />
+				</label>
+				<label fxFlex="calc(50% - 12px)" fxFlex.lt-sm="100%">
+					<span>Service Name</span>
+					<input type="text" [value]="draft().serviceName" (input)="updateDraft('serviceName', $event)" />
+				</label>
+				<label fxFlex="calc(50% - 12px)" fxFlex.lt-sm="100%">
+					<span>Service Type</span>
+					<input type="text" aria-label="Service type" placeholder="Type" />
+				</label>
+				<label fxFlex="calc(50% - 12px)" fxFlex.lt-sm="100%">
+					<span>Quantity</span>
+					<input type="number" [value]="draft().quantity" (input)="updateDraft('quantity', $event)" />
+				</label>
+				<label fxFlex="calc(50% - 12px)" fxFlex.lt-sm="100%">
+					<span>Rate</span>
+					<input type="number" [value]="draft().rate" (input)="updateDraft('rate', $event)" />
+				</label>
+				<label class="full" fxFlex="100%">
+					<span>Notes</span>
+					<textarea rows="3" [value]="draft().notes" (input)="updateDraft('notes', $event)"></textarea>
+				</label>
+			</div>
+		</div>
+
+		<div class="card summary" fxFlex="33" fxFlex.lt-md="100">
+			<h3><mat-icon>shopping_cart</mat-icon>Cart Summary</h3>
+			<dl>
+				<dt>Items</dt>
+				<dd>{{ draft().quantity || 0 }}</dd>
+				<dt>Amount</dt>
+				<dd>{{ draftTotal() | number:'1.2-2' }}</dd>
+				<dt>Tax</dt>
+				<dd>{{ 0 | number:'1.2-2' }}</dd>
+				<dt>Gross Total</dt>
+				<dd>{{ draftTotal() | number:'1.2-2' }}</dd>
+			</dl>
+			<div class="actions">
+				<a routerLink="/admin/orders"><mat-icon>list_alt</mat-icon>Orders</a>
+				<a routerLink="/admin/pos"><mat-icon>payments</mat-icon>Payment</a>
+			</div>
+		</div>
+	</div>
+	}
+</section>

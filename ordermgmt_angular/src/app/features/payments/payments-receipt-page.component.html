@@ -1,0 +1,54 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><span class="material-icons">payments</span>Payment Receipts</h2>
+			<p>Receipts list aligned with payment register layout</p>
+		</div>
+		<button type="button" aria-label="Refresh receipts" (click)="refresh()"><span
+				class="material-icons">refresh</span>Refresh</button>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading receipts...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else {
+	<div class="toolbar">
+		<input type="search" placeholder="Search receipts" [value]="query()" (input)="onQueryInput($event)" />
+		<span><span class="material-icons">table_rows</span>{{ filteredReceipts().length }} rows</span>
+	</div>
+
+	<div class="table-wrap">
+		<table>
+			<caption class="sr-only">Payment receipts</caption>
+			<thead>
+				<tr>
+					<th>#</th>
+					<th>Date</th>
+					<th>Order #</th>
+					<th>Customer</th>
+					<th>Amount</th>
+					<th>Payment Type</th>
+					<th>Note</th>
+				</tr>
+			</thead>
+			<tbody>
+				@for (item of filteredReceipts(); track item.id) {
+				<tr>
+					<td>{{ $index + 1 }}</td>
+					<td>{{ paymentDate(item) ? (paymentDate(item) | date:'dd/MM/yyyy') : '-' }}</td>
+					<td>#{{ paymentOrderNumber(item) }}</td>
+					<td>
+						<div>{{ paymentCustomerName(item) }}</div>
+						<small>{{ paymentCustomerPhone(item) || '-' }}</small>
+					</td>
+					<td class="amount">{{ paymentAmount(item) | number:'1.2-2' }}</td>
+					<td><span class="pill">{{ paymentType(item) }}</span></td>
+					<td>{{ paymentNote(item) }}</td>
+				</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+	}
+</section>

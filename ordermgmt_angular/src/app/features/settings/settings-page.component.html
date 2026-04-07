@@ -1,0 +1,70 @@
+<section class="page p-6 bg-gray-50 min-h-screen">
+	<header class="top">
+		<div class="head-copy">
+			<h2 class="title-line"><span class="material-icons">settings</span>Settings</h2>
+			<p>@if (mode() === 'section') { Section: {{ sectionTitle() }} } @else if (mode() === 'translation-create') {
+				Create translation } @else { Edit translation }</p>
+		</div>
+		<button type="button" aria-label="Refresh settings" (click)="refresh()"><span
+				class="material-icons">refresh</span>Refresh</button>
+	</header>
+
+	@if (loading()) {
+	<div class="state">Loading settings...</div>
+	} @else if (error()) {
+	<div class="state error">{{ error() }}</div>
+	} @else {
+	<div class="card form-shell">
+		<h3>
+			@if (mode() === 'translation-create') {
+			Create Translation
+			} @else if (mode() === 'translation-edit') {
+			Edit Translation
+			} @else {
+			{{ sectionTitle() }} Settings
+			}
+		</h3>
+
+		<div class="form-grid">
+			@for (field of fields(); track field.key) {
+			<label>
+				<span>{{ field.label }}</span>
+				@if (field.type === 'textarea') {
+				<textarea rows="3" [value]="fieldValue(field.key)" (input)="updateField(field.key, $event)"></textarea>
+				} @else if (field.type === 'select') {
+				<select [value]="fieldValue(field.key)" (change)="updateField(field.key, $event)">
+					@for (option of field.options || []; track option.value) {
+					<option [value]="option.value">{{ option.label }}</option>
+					}
+				</select>
+				} @else {
+				<input [type]="field.type" [value]="fieldValue(field.key)" (input)="updateField(field.key, $event)" />
+				}
+			</label>
+			}
+		</div>
+
+		<div class="actions">
+			<button type="button" class="btn btn-soft"><span class="material-icons">restart_alt</span>Reset</button>
+			@if (mode() === 'translation-edit') {
+			<button type="button" class="btn btn-danger" (click)="deleteTranslation()"><span
+					class="material-icons">delete</span>Delete</button>
+			}
+			<button type="button" class="btn" (click)="saveChanges()"><span
+					class="material-icons">save</span>Save</button>
+		</div>
+	</div>
+
+	<div class="links">
+		<a routerLink="/admin/settings/master-settings">Master</a>
+		<a routerLink="/admin/settings/mail">Mail</a>
+		<a routerLink="/admin/settings/financial-year">Financial Year</a>
+		<a routerLink="/admin/settings/sms">SMS</a>
+		<a routerLink="/admin/settings/theme">Theme</a>
+		<a routerLink="/admin/settings/file">File</a>
+		<a routerLink="/admin/settings/translations">Translations</a>
+		<a routerLink="/admin/settings/roles">Roles</a>
+		<a routerLink="/admin/settings/staff">Staff</a>
+	</div>
+	}
+</section>
